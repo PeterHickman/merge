@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 
 describe 'Copy a file' do
@@ -10,11 +12,11 @@ describe 'Copy a file' do
   end
 
   before :each do
-    FileUtils.rm_rf('tmp') if File.exists?('tmp')
+    FileUtils.rm_rf('tmp')
   end
 
   after :each do
-    FileUtils.rm_rf('tmp') if File.exists?('tmp')
+    FileUtils.rm_rf('tmp')
   end
 
   context 'a new file' do
