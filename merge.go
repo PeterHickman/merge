@@ -22,6 +22,7 @@ var dry_run bool
 var verify bool
 var verify_errors int
 var copied int
+var total_size uint64
 
 type excludePatterns []string
 
@@ -88,7 +89,7 @@ func different_files(master, updates string, m_info, u_info os.FileInfo) bool {
 	return true
 }
 
-func human_file_size(filename string) string {
+func file_size(filename string) uint64 {
 	fi, err := os.Stat(filename)
 
 	if err != nil {
@@ -96,9 +97,11 @@ func human_file_size(filename string) string {
 		os.Exit(10)
 	}
 
-	size := uint64(fi.Size())
+	return uint64(fi.Size())
+}
 
-	return humanize.Bytes(size)
+func human_file_size(filename string) string {
+	return humanize.Bytes(file_size(filename))
 }
 
 func copy_file(orig, update string, count int64) {
@@ -132,12 +135,14 @@ func copy_file(orig, update string, count int64) {
 		if toolbox.CalculateSHA256(orig) == toolbox.CalculateSHA256(update) {
 			fmt.Println("Verify " + ac.Green("passed"))
 			copied += 1
+			total_size += file_size(update)
 		} else {
 			fmt.Println("Verify " + ac.Red("failed"))
 			verify_errors += 1
 		}
 	} else {
 		copied += 1
+		total_size += file_size(update)
 	}
 
 	fmt.Println()
@@ -290,6 +295,7 @@ func main() {
 	}
 
 	fmt.Printf("Copied %d files\n", copied)
+	fmt.Printf("Copied %s\n", humanize.Bytes(total_size))
 	if verify {
 		if verify_errors == 0 {
 			fmt.Println("All files copied successfully")
